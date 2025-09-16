@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodLife - Professional Blood Bank Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+        }
+        
+        .fade-in { 
+            animation: fadeIn 0.6s ease-out; 
+        }
+        
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .slide-in { 
+            animation: slideIn 0.5s ease-out; 
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .card-hover { 
+            transition: all 0.3s ease; 
+        }
+        
+        .card-hover:hover { 
+            transform: translateY(-5px); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+        }
+        
+        .nav-active {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: white;
+        }
+        
+        .nav-inactive {
+            background: rgba(255, 255, 255, 0.8);
+            color: #374151;
+        }
+        
+        .nav-inactive:hover {
+            background: rgba(255, 255, 255, 1);
+            color: #dc2626;
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+        }
+        
+        .blood-type-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+        }
+        
+        .blood-type-card.low {
+            border-color: #f59e0b;
+            background: #fffbeb;
+        }
+        
+        .blood-type-card.critical {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+        
+        .blood-type-card.optimal {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-50">
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-red-50 to-red-100">
+        <div class="max-w-md w-full mx-4">
+            <div class="bg-white rounded-2xl shadow-2xl p-8 fade-in">
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                        <span class="text-white text-4xl">🩸</span>
+                    </div>
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">BloodLife Pro</h1>
+                    <p class="text-gray-600">Blood Bank Management System</p>
+                </div>
+
+                <div id="loginFormContainer">
+                    <form onsubmit="handleLogin(event)" class="space-y-6">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Username</label>
+                            <input type="text" id="loginUsername" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                   placeholder="Enter your username">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Password</label>
+                            <input type="password" id="loginPassword" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                   placeholder="Enter your password">
+                        </div>
+
+                        <div class="flex items-center justify-between">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                                <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                            </label>
+                            <a href="#" class="text-sm text-red-600 hover:text-red-700">Forgot password?</a>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-red-500 to-red-600 text-white py-3 rounded-lg font-semibold hover:from-red-600 hover:to-red-700 transition-all transform hover:scale-105 shadow-lg">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <div class="mt-6 text-center">
+                        <p class="text-gray-600">Don't have an account?</p>
+                        <button onclick="showRegistrationForm()" class="text-red-600 hover:text-red-700 font-semibold mt-2">
+                            Create New Account
+                        </button>
+                    </div>
+                </div>
+
+                <div id="registrationFormContainer" class="hidden">
+                    <form onsubmit="handleRegistration(event)" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">First Name</label>
+                                <input type="text" id="regFirstName" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                       placeholder="Enter first name">
+                            </div>
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Last Name</label>
+                                <input type="text" id="regLastName" required 
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                       placeholder="Enter last name">
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Email Address</label>
+                            <input type="email" id="regEmail" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                   placeholder="Enter your email">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Username</label>
+                            <input type="text" id="regUsername" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                   placeholder="Choose a username">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Password</label>
+                            <input type="password" id="regPassword" required minlength="6"
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                   placeholder="Create a password (min 6 characters)">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Confirm Password</label>
+                            <input type="password" id="regConfirmPassword" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                   placeholder="Confirm your password">
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Role</label>
+                            <select id="regRole" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                                <option value="">Select your role</option>
+                                <option value="Administrator">Administrator</option>
+                                <option value="Medical Staff">Medical Staff</option>
+                                <option value="Lab Technician">Lab Technician</option>
+                                <option value="Coordinator">Blood Bank Coordinator</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Phone Number</label>
+                            <input type="tel" id="regPhone" required 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors"
+                                   placeholder="Enter your phone number">
+                        </div>
+
+                        <div class="flex items-center">
+                            <input type="checkbox" id="regTerms" required class="rounded border-gray-300 text-red-600 focus:ring-red-500">
+                            <label for="regTerms" class="ml-2 text-sm text-gray-600">
+                                I agree to the <a href="#" class="text-red-600 hover:text-red-700">Terms of Service</a> and <a href="#" class="text-red-600 hover:text-red-700">Privacy Policy</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-green-600 text-white py-3 rounded-lg font-semibold hover:from-green-600 hover:to-green-700 transition-all transform hover:scale-105 shadow-lg">
+                            Create Account
+                        </button>
+                    </form>
+
+                    <div class="mt-6 text-center">
+                        <p class="text-gray-600">Already have an account?</p>
+                        <button onclick="showLoginForm()" class="text-red-600 hover:text-red-700 font-semibold mt-2">
+                            Sign In Instead
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <h4 class="text-sm font-semibold text-blue-800 mb-2">Demo Credentials:</h4>
+                    <div class="text-sm text-blue-700">
+                        <p><strong>Username:</strong> admin</p>
+                        <p><strong>Password:</strong> admin123</p>
+                    </div>
+                </div>
+
+                <div class="mt-8 text-center">
+                    <p class="text-xs text-gray-500">© 2024 BloodLife Pro. All rights reserved.</p>
+                    <div class="flex justify-center space-x-4 mt-2">
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-green-500 rounded-full"></div>
+                            <span class="text-xs text-gray-500">System Online</span>
+                        </div>
+                        <div class="flex items-center space-x-1">
+                            <div class="w-2 h-2 bg-blue-500 rounded-full"></div>
+                            <span class="text-xs text-gray-500">Secure Connection</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <header class="bg-white shadow-lg border-b border-gray-200 sticky top-0 z-50">
+            <div class="container mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4 slide-in">
+                        <div class="w-12 h-12 bg-gradient-to-br from-red-500 to-red-600 rounded-xl flex items-center justify-center shadow-lg">
+                            <span class="text-white text-2xl">🩸</span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-800">BloodLife Pro</h1>
+                            <p class="text-sm text-gray-600">Blood Bank Management System</p>
+                        </div>
+                    </div>
+                    
+                    <nav class="hidden md:flex space-x-2">
+                        <button onclick="showPage('dashboard')" id="nav-dashboard" class="nav-btn nav-active px-6 py-3 rounded-xl font-semibold transition-all">
+                            <span class="flex items-center space-x-2">
+                                <span>📊</span>
+                                <span>Dashboard</span>
+                            </span>
+                        </button>
+                        <button onclick="showPage('donors')" id="nav-donors" class="nav-btn nav-inactive px-6 py-3 rounded-xl font-semibold transition-all">
+                            <span class="flex items-center space-x-2">
+                                <span>👥</span>
+                                <span>Donors</span>
+                            </span>
+                        </button>
+                        <button onclick="showPage('inventory')" id="nav-inventory" class="nav-btn nav-inactive px-6 py-3 rounded-xl font-semibold transition-all">
+                            <span class="flex items-center space-x-2">
+                                <span>🏥</span>
+                                <span>Inventory</span>
+                            </span>
+                        </button>
+                        <button onclick="showPage('requests')" id="nav-requests" class="nav-btn nav-inactive px-6 py-3 rounded-xl font-semibold transition-all">
+                            <span class="flex items-center space-x-2">
+                                <span>📋</span>
+                                <span>Requests</span>
+                                <span class="bg-red-500 text-white text-xs px-2 py-1 rounded-full">3</span>
+                            </span>
+                        </button>
+                    </nav>
+                    
+                    <div class="flex items-center space-x-4">
+                        <div class="hidden md:flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                                <span class="text-red-600 text-sm font-bold" id="userInitial">A</span>
+                            </div>
+                            <div class="text-sm">
+                                <div class="font-medium text-gray-800" id="userName">Admin User</div>
+                                <div class="text-gray-500" id="userRole">Administrator</div>
+                            </div>
+                        </div>
+                        <button onclick="logout()" class="bg-red-100 text-red-600 px-4 py-2 rounded-lg font-medium hover:bg-red-200 transition-colors">
+                            Logout
+                        </button>
+                        
+                        <div class="md:hidden">
+                            <button class="p-2 rounded-lg bg-gray-100 text-gray-700">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="dashboard" class="page active">
+        <main class="container mx-auto px-6 py-8">
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-8 fade-in">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-3xl font-bold text-gray-800 mb-2" id="dashboardWelcome">Welcome Back, Admin</h2>
+                        <p class="text-lg text-gray-600">Your blood bank is operating efficiently</p>
+                        <div class="flex items-center space-x-4 mt-4">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <span class="text-sm text-gray-600">System Online</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <span class="text-sm text-gray-600">Real-time Monitoring</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="hidden lg:block">
+                        <div class="w-24 h-24 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center shadow-lg">
+                            <span class="text-4xl">🏥</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-red-500 card-hover fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium uppercase tracking-wider mb-1">Total Donors</p>
+                            <p class="text-3xl font-bold text-gray-800" id="totalDonors">247</p>
+                            <div class="flex items-center mt-2">
+                                <span class="text-green-600 text-sm font-medium bg-green-100 px-2 py-1 rounded-full">+12%</span>
+                                <span class="text-gray-500 text-xs ml-2">vs last month</span>
+                            </div>
+                        </div>
+                        <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+                            <span class="text-red-600 text-2xl">👥</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-green-500 card-hover fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium uppercase tracking-wider mb-1">Available Units</p>
+                            <p class="text-3xl font-bold text-gray-800" id="totalUnits">1,234</p>
+                            <div class="flex items-center mt-2">
+                                <span class="text-green-600 text-sm font-medium bg-green-100 px-2 py-1 rounded-full">+8%</span>
+                                <span class="text-gray-500 text-xs ml-2">vs last week</span>
+                            </div>
+                        </div>
+                        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                            <span class="text-green-600 text-2xl">🩸</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-blue-500 card-hover fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium uppercase tracking-wider mb-1">Active Requests</p>
+                            <p class="text-3xl font-bold text-gray-800" id="pendingRequests">12</p>
+                            <div class="flex items-center mt-2">
+                                <span class="text-blue-600 text-sm font-medium bg-blue-100 px-2 py-1 rounded-full">Processing</span>
+                            </div>
+                        </div>
+                        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                            <span class="text-blue-600 text-2xl">📋</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-orange-500 card-hover fade-in">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 text-sm font-medium uppercase tracking-wider mb-1">Critical Alerts</p>
+                            <p class="text-3xl font-bold text-gray-800">3</p>
+                            <div class="flex items-center mt-2">
+                                <span class="text-red-600 text-sm font-medium bg-red-100 px-2 py-1 rounded-full">Urgent</span>
+                            </div>
+                        </div>
+                        <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                            <span class="text-orange-600 text-2xl">⚠️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-8 fade-in">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Blood Type Inventory</h3>
+                        <p class="text-gray-600">Current stock levels</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                            <span class="text-sm text-gray-600">Optimal (>100)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-orange-500 rounded-full"></div>
+                            <span class="text-sm text-gray-600">Low (50-100)</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                            <span class="text-sm text-gray-600">Critical (<50)</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4" id="bloodTypeChart">
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg p-8 fade-in">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2">Recent Activity</h3>
+                        <p class="text-gray-600">Latest system updates</p>
+                    </div>
+                    <button class="bg-red-600 text-white px-6 py-2 rounded-lg font-medium hover:bg-red-700 transition-colors">
+                        View All
+                    </button>
+                </div>
+                <div class="space-y-4" id="recentActivity">
+                </div>
+            </div>
+        </main>
+    </div>
+
+        <div id="donors" class="page">
+        <main class="container mx-auto px-6 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Donor Management</h2>
+                    <p class="text-gray-600">Manage blood donors and registrations</p>
+                </div>
+                <button onclick="showDonorForm()" class="bg-red-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-700 transition-colors">
+                    <span class="flex items-center space-x-2">
+                        <span>➕</span>
+                        <span>Add New Donor</span>
+                    </span>
+                </button>
+            </div>
+
+            <div id="donorForm" class="bg-white rounded-2xl shadow-lg p-8 mb-8 hidden fade-in">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
+                        <span class="text-red-600 text-xl">👤</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Register New Donor</h3>
+                        <p class="text-gray-600">Add a new blood donor to the system</p>
+                    </div>
+                </div>
+                <form onsubmit="addDonor(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Full Name</label>
+                        <input type="text" id="donorName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Blood Type</label>
+                        <select id="donorBloodType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Phone Number</label>
+                        <input type="tel" id="donorPhone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Email Address</label>
+                        <input type="email" id="donorEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Age</label>
+                        <input type="number" id="donorAge" min="18" max="65" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Last Donation Date</label>
+                        <input type="date" id="lastDonation" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-gray-700 font-medium mb-2">Address</label>
+                        <textarea id="donorAddress" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 transition-colors resize-none"></textarea>
+                    </div>
+                    <div class="md:col-span-2 flex space-x-4 pt-4">
+                        <button type="submit" class="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors">
+                            Register Donor
+                        </button>
+                        <button type="button" onclick="hideDonorForm()" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-600 transition-colors">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="p-6 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-xl font-bold text-gray-800">Registered Donors</h3>
+                        <div class="relative">
+                            <input type="text" placeholder="Search donors..." onkeyup="searchDonors(this.value)" class="px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 w-64">
+                            <div class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Donor</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Blood Type</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Contact</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Last Donation</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="donorsTable" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+        <div id="inventory" class="page">
+        <main class="container mx-auto px-6 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Blood Inventory</h2>
+                    <p class="text-gray-600">Manage blood stock and donations</p>
+                </div>
+                <button onclick="showDonationForm()" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                    <span class="flex items-center space-x-2">
+                        <span>🩸</span>
+                        <span>Record Donation</span>
+                    </span>
+                </button>
+            </div>
+
+            <div id="donationForm" class="bg-white rounded-2xl shadow-lg p-8 mb-8 hidden fade-in">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                        <span class="text-blue-600 text-xl">🩸</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Record Blood Donation</h3>
+                        <p class="text-gray-600">Add new blood donation to inventory</p>
+                    </div>
+                </div>
+                <form onsubmit="recordDonation(event)" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Donor Name</label>
+                        <input type="text" id="donationDonorName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Blood Type</label>
+                        <select id="donationBloodType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Units Donated</label>
+                        <input type="number" id="donationUnits" min="1" max="4" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+                    <div class="md:col-span-3 flex space-x-4 pt-4">
+                        <button type="submit" class="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors">
+                            Record Donation
+                        </button>
+                        <button type="button" onclick="hideDonationForm()" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-600 transition-colors">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4" id="inventoryGrid">
+            </div>
+        </main>
+    </div>
+
+        <div id="requests" class="page">
+        <main class="container mx-auto px-6 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-800 mb-2">Blood Requests</h2>
+                    <p class="text-gray-600">Manage blood requests from hospitals</p>
+                </div>
+                <button onclick="showRequestForm()" class="bg-purple-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-purple-700 transition-colors">
+                    <span class="flex items-center space-x-2">
+                        <span>📋</span>
+                        <span>New Request</span>
+                    </span>
+                </button>
+            </div>
+
+            <div id="requestForm" class="bg-white rounded-2xl shadow-lg p-8 mb-8 hidden fade-in">
+                <div class="flex items-center space-x-3 mb-6">
+                    <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                        <span class="text-purple-600 text-xl">📋</span>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Create Blood Request</h3>
+                        <p class="text-gray-600">Submit new blood request from healthcare facility</p>
+                    </div>
+                </div>
+                <form onsubmit="createRequest(event)" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Hospital Name</label>
+                        <input type="text" id="requestHospital" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Contact Person</label>
+                        <input type="text" id="requestContact" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Phone Number</label>
+                        <input type="tel" id="requestPhone" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Email Address</label>
+                        <input type="email" id="requestEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Blood Type Needed</label>
+                        <select id="requestBloodType" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors">
+                            <option value="">Select Blood Type</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Units Required</label>
+                        <input type="number" id="requestUnits" min="1" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Priority Level</label>
+                        <select id="requestPriority" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors">
+                            <option value="">Select Priority</option>
+                            <option value="Emergency">Emergency</option>
+                            <option value="Urgent">Urgent</option>
+                            <option value="Normal">Normal</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-medium mb-2">Required By</label>
+                        <input type="datetime-local" id="requestDeadline" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-gray-700 font-medium mb-2">Additional Notes</label>
+                        <textarea id="requestNotes" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors resize-none"></textarea>
+                    </div>
+                    <div class="md:col-span-2 flex space-x-4 pt-4">
+                        <button type="submit" class="bg-green-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors">
+                            Create Request
+                        </button>
+                        <button type="button" onclick="hideRequestForm()" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-600 transition-colors">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                <div class="p-6 border-b border-gray-200">
+                    <h3 class="text-xl font-bold text-gray-800">Active Blood Requests</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Hospital</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Contact Details</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Blood Type</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Units</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Priority</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Deadline</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Status</th>
+                                <th class="px-6 py-4 text-left text-sm font-medium text-gray-700 uppercase tracking-wider">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsTable" class="bg-white divide-y divide-gray-200">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+        </div>
+    </div>
+
+    <script>
+        let donors = [
+            { id: 1, name: "Dr. John Smith", bloodType: "O+", phone: "+1-555-0123", email: "john.smith@email.com", age: 28, lastDonation: "2024-01-15", address: "123 Medical Center Dr", status: "Available" },
+            { id: 2, name: "Sarah Johnson", bloodType: "A+", phone: "+1-555-0124", email: "sarah.johnson@email.com", age: 32, lastDonation: "2024-01-10", address: "456 Oak Avenue", status: "Available" },
+            { id: 3, name: "Mike Davis", bloodType: "B-", phone: "+1-555-0125", email: "mike.davis@email.com", age: 25, lastDonation: "2024-01-20", address: "789 Pine Street", status: "Not Available" },
+            { id: 4, name: "Emily Chen", bloodType: "AB+", phone: "+1-555-0126", email: "emily.chen@email.com", age: 29, lastDonation: "2024-01-18", address: "321 Elm Road", status: "Available" },
+            { id: 5, name: "Robert Wilson", bloodType: "O-", phone: "+1-555-0127", email: "robert.wilson@email.com", age: 35, lastDonation: "2024-01-12", address: "654 Maple Lane", status: "Available" }
+        ];
+
+        let inventory = {
+            "A+": 156, "A-": 89, "B+": 134, "B-": 67, "AB+": 45, "AB-": 23, "O+": 198, "O-": 78
+        };
+
+        let requests = [
+            { id: 1, hospital: "City General Hospital", contact: "Dr. Williams", phone: "+1-555-0201", email: "williams@citygeneral.com", bloodType: "O-", units: 4, priority: "Emergency", deadline: "2024-01-25T14:00", status: "Pending", notes: "Critical surgery patient" },
+            { id: 2, hospital: "St. Mary's Medical Center", contact: "Dr. Brown", phone: "+1-555-0202", email: "brown@stmarys.com", bloodType: "A+", units: 2, priority: "Urgent", deadline: "2024-01-26T10:00", status: "Pending", notes: "Accident victim" },
+            { id: 3, hospital: "Children's Hospital", contact: "Dr. Garcia", phone: "+1-555-0203", email: "garcia@childrens.com", bloodType: "B+", units: 1, priority: "Emergency", deadline: "2024-01-25T16:00", status: "Pending", notes: "Pediatric patient" }
+        ];
+
+        let activities = [
+            { type: "donation", message: "Dr. John Smith donated 2 units of O+ blood", time: "2 hours ago", icon: "🩸" },
+            { type: "request", message: "Emergency request for O- blood from City General Hospital", time: "4 hours ago", icon: "🚨" },
+            { type: "donor", message: "New donor Emily Chen registered with AB+ blood type", time: "1 day ago", icon: "👤" },
+            { type: "fulfillment", message: "Fulfilled 3 units of A+ blood for St. Mary's Medical Center", time: "2 days ago", icon: "✅" },
+            { type: "alert", message: "Low stock alert: B- blood type below threshold", time: "3 days ago", icon: "⚠️" }
+        ];
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            document.getElementById(pageName).classList.add('active');
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('nav-active');
+                btn.classList.add('nav-inactive');
+            });
+            
+            document.getElementById(`nav-${pageName}`).classList.remove('nav-inactive');
+            document.getElementById(`nav-${pageName}`).classList.add('nav-active');
+            
+            if (pageName === 'dashboard') updateDashboard();
+            if (pageName === 'donors') renderDonors();
+            if (pageName === 'inventory') renderInventory();
+            if (pageName === 'requests') renderRequests();
+        }
+
+        function updateDashboard() {
+            document.getElementById('totalDonors').textContent = donors.length;
+            document.getElementById('totalUnits').textContent = Object.values(inventory).reduce((a, b) => a + b, 0).toLocaleString();
+            document.getElementById('pendingRequests').textContent = requests.filter(r => r.status === 'Pending').length;
+            
+            renderBloodTypeChart();
+            renderRecentActivity();
+        }
+
+        function renderBloodTypeChart() {
+            const chart = document.getElementById('bloodTypeChart');
+            chart.innerHTML = '';
+            
+            Object.entries(inventory).forEach(([type, units]) => {
+                const isLow = units < 50;
+                const isCritical = units < 25;
+                const cardClass = isCritical ? 'critical' : isLow ? 'low' : 'optimal';
+                
+                chart.innerHTML += `
+                    <div class="blood-type-card ${cardClass} rounded-xl p-4 text-center card-hover">
+                        <div class="text-lg font-bold text-gray-800 mb-1">${type}</div>
+                        <div class="text-2xl font-bold ${isCritical ? 'text-red-600' : isLow ? 'text-orange-600' : 'text-green-600'} mb-2">${units}</div>
+                        <div class="text-xs text-gray-600 mb-3">units</div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="h-2 rounded-full ${isCritical ? 'bg-red-500' : isLow ? 'bg-orange-500' : 'bg-green-500'}" style="width: ${Math.min((units / 200) * 100, 100)}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderRecentActivity() {
+            const activityDiv = document.getElementById('recentActivity');
+            activityDiv.innerHTML = activities.map(activity => `
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+                    <div class="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-sm">
+                        <span class="text-lg">${activity.icon}</span>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-gray-800 font-medium">${activity.message}</p>
+                        <p class="text-sm text-gray-500">${activity.time}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showDonorForm() {
+            document.getElementById('donorForm').classList.remove('hidden');
+        }
+
+        function hideDonorForm() {
+            document.getElementById('donorForm').classList.add('hidden');
+            document.querySelector('#donorForm form').reset();
+        }
+
+        function addDonor(event) {
+            event.preventDefault();
+            const newDonor = {
+                id: donors.length + 1,
+                name: document.getElementById('donorName').value,
+                bloodType: document.getElementById('donorBloodType').value,
+                phone: document.getElementById('donorPhone').value,
+                email: document.getElementById('donorEmail').value,
+                age: document.getElementById('donorAge').value,
+                lastDonation: document.getElementById('lastDonation').value || 'Never',
+                address: document.getElementById('donorAddress').value,
+                status: 'Available'
+            };
+            
+            donors.push(newDonor);
+            activities.unshift({ 
+                type: 'donor', 
+                message: `New donor ${newDonor.name} registered with ${newDonor.bloodType} blood type`, 
+                time: 'Just now',
+                icon: '👤'
+            });
+            
+            hideDonorForm();
+            renderDonors();
+            showNotification('Donor registered successfully!', 'success');
+        }
+
+        function renderDonors() {
+            const tbody = document.getElementById('donorsTable');
+            tbody.innerHTML = donors.map(donor => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-red-600 font-bold">${donor.name.charAt(0)}</span>
+                            </div>
+                            <div>
+                                <div class="text-sm font-medium text-gray-900">${donor.name}</div>
+                                <div class="text-sm text-gray-500">${donor.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                            ${donor.bloodType}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${donor.phone}</div>
+                        <div class="text-sm text-gray-500">Age: ${donor.age}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${donor.lastDonation}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${donor.status === 'Available' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${donor.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="contactDonor(${donor.id})" class="text-blue-600 hover:text-blue-900 mr-3">Contact</button>
+                        <button onclick="editDonor(${donor.id})" class="text-gray-600 hover:text-gray-900">Edit</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function searchDonors(query) {
+            const filteredDonors = donors.filter(donor => 
+                donor.name.toLowerCase().includes(query.toLowerCase()) ||
+                donor.bloodType.toLowerCase().includes(query.toLowerCase()) ||
+                donor.email.toLowerCase().includes(query.toLowerCase())
+            );
+            
+            const tbody = document.getElementById('donorsTable');
+            tbody.innerHTML = filteredDonors.map(donor => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mr-4">
+                                <span class="text-red-600 font-bold">${donor.name.charAt(0)}</span>
+                            </div>
+                            <div>
+                                <div class="text-sm font-medium text-gray-900">${donor.name}</div>
+                                <div class="text-sm text-gray-500">${donor.email}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                            ${donor.bloodType}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${donor.phone}</div>
+                        <div class="text-sm text-gray-500">Age: ${donor.age}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                        ${donor.lastDonation}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${donor.status === 'Available' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                            ${donor.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button onclick="contactDonor(${donor.id})" class="text-blue-600 hover:text-blue-900 mr-3">Contact</button>
+                        <button onclick="editDonor(${donor.id})" class="text-gray-600 hover:text-gray-900">Edit</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function contactDonor(id) {
+            const donor = donors.find(d => d.id === id);
+            showNotification(`Contacting ${donor.name} at ${donor.phone}`, 'info');
+        }
+
+        function editDonor(id) {
+            showNotification('Edit functionality would open donor management form', 'info');
+        }
+
+        function showDonationForm() {
+            document.getElementById('donationForm').classList.remove('hidden');
+        }
+
+        function hideDonationForm() {
+            document.getElementById('donationForm').classList.add('hidden');
+            document.querySelector('#donationForm form').reset();
+        }
+
+        function recordDonation(event) {
+            event.preventDefault();
+            const donorName = document.getElementById('donationDonorName').value;
+            const bloodType = document.getElementById('donationBloodType').value;
+            const units = parseInt(document.getElementById('donationUnits').value);
+            
+            inventory[bloodType] += units;
+            activities.unshift({ 
+                type: 'donation', 
+                message: `${donorName} donated ${units} unit(s) of ${bloodType} blood`, 
+                time: 'Just now',
+                icon: '🩸'
+            });
+            
+            hideDonationForm();
+            renderInventory();
+            showNotification(`Donation recorded: ${units} units of ${bloodType} blood`, 'success');
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById('inventoryGrid');
+            grid.innerHTML = Object.entries(inventory).map(([type, units]) => {
+                const isLow = units < 50;
+                const isCritical = units < 25;
+                const cardClass = isCritical ? 'critical' : isLow ? 'low' : 'optimal';
+                
+                return `
+                    <div class="blood-type-card ${cardClass} rounded-xl p-4 text-center card-hover">
+                        <div class="text-lg font-bold text-gray-800 mb-1">${type}</div>
+                        <div class="text-2xl font-bold ${isCritical ? 'text-red-600' : isLow ? 'text-orange-600' : 'text-green-600'} mb-2">${units}</div>
+                        <div class="text-xs text-gray-600 mb-3">units</div>
+                        <div class="w-full bg-gray-200 rounded-full h-2 mb-3">
+                            <div class="h-2 rounded-full ${isCritical ? 'bg-red-500' : isLow ? 'bg-orange-500' : 'bg-green-500'}" style="width: ${Math.min((units / 200) * 100, 100)}%"></div>
+                        </div>
+                        ${isCritical ? '<div class="text-xs text-red-600 font-medium bg-red-100 px-2 py-1 rounded-full">CRITICAL</div>' : 
+                          isLow ? '<div class="text-xs text-orange-600 font-medium bg-orange-100 px-2 py-1 rounded-full">LOW STOCK</div>' : 
+                          '<div class="text-xs text-green-600 font-medium bg-green-100 px-2 py-1 rounded-full">OPTIMAL</div>'}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showRequestForm() {
+            document.getElementById('requestForm').classList.remove('hidden');
+        }
+
+        function hideRequestForm() {
+            document.getElementById('requestForm').classList.add('hidden');
+            document.querySelector('#requestForm form').reset();
+        }
+
+        function createRequest(event) {
+            event.preventDefault();
+            const newRequest = {
+                id: requests.length + 1,
+                hospital: document.getElementById('requestHospital').value,
+                contact: document.getElementById('requestContact').value,
+                phone: document.getElementById('requestPhone').value,
+                email: document.getElementById('requestEmail').value,
+                bloodType: document.getElementById('requestBloodType').value,
+                units: parseInt(document.getElementById('requestUnits').value),
+                priority: document.getElementById('requestPriority').value,
+                deadline: document.getElementById('requestDeadline').value,
+                status: 'Pending',
+                notes: document.getElementById('requestNotes').value,
+                createdDate: new Date().toISOString()
+            };
+            
+            requests.push(newRequest);
+            activities.unshift({ 
+                type: 'request', 
+                message: `${newRequest.priority} request for ${newRequest.bloodType} blood from ${newRequest.hospital}`, 
+                time: 'Just now',
+                icon: newRequest.priority === 'Emergency' ? '🚨' : newRequest.priority === 'Urgent' ? '⚡' : '📋'
+            });
+            
+            hideRequestForm();
+            renderRequests();
+            updateDashboard();
+            updatePendingRequestsCount();
+            showNotification(`Blood request created for ${newRequest.hospital}`, 'success');
+        }
+
+        function renderRequests() {
+            const tbody = document.getElementById('requestsTable');
+            tbody.innerHTML = requests.map(request => `
+                <tr class="hover:bg-gray-50 ${request.status === 'Fulfilled' ? 'bg-green-50' : ''}">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${request.hospital}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div>
+                            <div class="text-sm font-medium text-gray-900">${request.contact}</div>
+                            <div class="text-sm text-gray-500">${request.phone}</div>
+                            <div class="text-sm text-blue-600 hover:text-blue-800 cursor-pointer" onclick="window.open('mailto:${request.email}')">${request.email}</div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-red-100 text-red-800">
+                            ${request.bloodType}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-lg font-bold text-gray-900">${request.units}</div>
+                        <div class="text-xs text-gray-500">units</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+                            request.priority === 'Emergency' ? 'bg-red-100 text-red-800' :
+                            request.priority === 'Urgent' ? 'bg-orange-100 text-orange-800' :
+                            'bg-blue-100 text-blue-800'
+                        }">
+                            ${request.priority}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${new Date(request.deadline).toLocaleDateString()}</div>
+                        <div class="text-xs text-gray-500">${new Date(request.deadline).toLocaleTimeString()}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${
+                            request.status === 'Fulfilled' ? 'bg-green-100 text-green-800' :
+                            request.status === 'Pending' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-gray-100 text-gray-800'
+                        }">
+                            ${request.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        ${request.status === 'Pending' ? 
+                            `<button onclick="fulfillRequest(${request.id})" class="text-green-600 hover:text-green-900 mr-3">Fulfill</button>` :
+                            `<span class="text-green-600 mr-3">✓ Fulfilled</span>`
+                        }
+                        <button onclick="viewRequest(${request.id})" class="text-blue-600 hover:text-blue-900">View</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function fulfillRequest(id) {
+            const request = requests.find(r => r.id === id);
+            if (inventory[request.bloodType] >= request.units) {
+                inventory[request.bloodType] -= request.units;
+                request.status = 'Fulfilled';
+                request.fulfilledDate = new Date().toISOString();
+                
+                activities.unshift({ 
+                    type: 'fulfillment', 
+                    message: `Fulfilled ${request.units} units of ${request.bloodType} for ${request.hospital}`, 
+                    time: 'Just now',
+                    icon: '✅'
+                });
+                
+                renderRequests();
+                renderInventory();
+                updateDashboard();
+                
+                updatePendingRequestsCount();
+                
+                showNotification(`Request fulfilled: ${request.units} units sent to ${request.hospital}`, 'success');
+            } else {
+                showNotification(`Insufficient blood units! Need ${request.units}, have ${inventory[request.bloodType]}`, 'error');
+            }
+        }
+
+        function viewRequest(id) {
+            const request = requests.find(r => r.id === id);
+            const deadlineDate = new Date(request.deadline);
+            const formattedDeadline = deadlineDate.toLocaleDateString() + ' at ' + deadlineDate.toLocaleTimeString();
+            
+            const details = `
+                Hospital: ${request.hospital}
+                Contact: ${request.contact}
+                Phone: ${request.phone}
+                Email: ${request.email}
+                Blood Type: ${request.bloodType}
+                Units Needed: ${request.units}
+                Priority: ${request.priority}
+                Deadline: ${formattedDeadline}
+                Status: ${request.status}
+                ${request.notes ? 'Notes: ' + request.notes : ''}
+            `;
+            
+            alert(details);
+        }
+
+        function updatePendingRequestsCount() {
+            const pendingCount = requests.filter(r => r.status === 'Pending').length;
+            const navButton = document.getElementById('nav-requests');
+            const badge = navButton.querySelector('.bg-red-500');
+            if (badge) {
+                badge.textContent = pendingCount;
+                if (pendingCount === 0) {
+                    badge.style.display = 'none';
+                } else {
+                    badge.style.display = 'inline-block';
+                }
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                info: 'bg-blue-500',
+                warning: 'bg-orange-500'
+            };
+            
+            notification.className = `fixed top-4 right-4 z-50 ${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg fade-in`;
+            notification.innerHTML = `
+                <div class="flex items-center space-x-2">
+                    <span>${type === 'success' ? '✅' : type === 'error' ? '❌' : type === 'warning' ? '⚠️' : 'ℹ️'}</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 4000);
+        }
+
+        let currentUser = null;
+        let registeredUsers = JSON.parse(localStorage.getItem('bloodbank_registered_users')) || [
+            { username: 'admin', password: 'admin123', name: 'Admin User', role: 'Administrator', email: 'admin@bloodlife.com', phone: '+1-555-0100' }
+        ];
+        
+        function showRegistrationForm() {
+            document.getElementById('loginFormContainer').classList.add('hidden');
+            document.getElementById('registrationFormContainer').classList.remove('hidden');
+        }
+        
+        function showLoginForm() {
+            document.getElementById('registrationFormContainer').classList.add('hidden');
+            document.getElementById('loginFormContainer').classList.remove('hidden');
+        }
+        
+        function handleRegistration(event) {
+            event.preventDefault();
+            
+            const firstName = document.getElementById('regFirstName').value;
+            const lastName = document.getElementById('regLastName').value;
+            const email = document.getElementById('regEmail').value;
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const role = document.getElementById('regRole').value;
+            const phone = document.getElementById('regPhone').value;
+            
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match!', 'error');
+                return;
+            }
+            
+            if (registeredUsers.find(user => user.username === username)) {
+                showNotification('Username already exists! Please choose a different one.', 'error');
+                return;
+            }
+            
+            if (registeredUsers.find(user => user.email === email)) {
+                showNotification('Email already registered! Please use a different email.', 'error');
+                return;
+            }
+            
+            const newUser = {
+                username: username,
+                password: password, 
+                name: `${firstName} ${lastName}`,
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                phone: phone,
+                role: role,
+                registrationDate: new Date().toISOString(),
+                status: 'Active'
+            };
+            
+            registeredUsers.push(newUser);
+            localStorage.setItem('bloodbank_registered_users', JSON.stringify(registeredUsers));
+            
+            document.querySelector('#registrationFormContainer form').reset();
+            
+            showNotification('Account created successfully! Please sign in with your new credentials.', 'success');
+            showLoginForm();
+            
+            document.getElementById('loginUsername').value = username;
+        }
+        
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const user = registeredUsers.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = {
+                    username: user.username,
+                    name: user.name,
+                    role: user.role,
+                    email: user.email,
+                    phone: user.phone,
+                    loginTime: new Date()
+                };
+                
+                localStorage.setItem('bloodbank_user', JSON.stringify(currentUser));
+                
+                showMainApp();
+                showNotification(`Welcome back, ${user.name}!`, 'success');
+            } else {
+                showNotification('Invalid username or password. Please try again.', 'error');
+            }
+        }
+        
+        function showMainApp() {
+            document.getElementById('loginScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userRole').textContent = currentUser.role;
+                document.getElementById('userInitial').textContent = currentUser.name.charAt(0);
+                
+                const firstName = currentUser.name.split(' ')[0];
+                document.getElementById('dashboardWelcome').textContent = `Welcome Back, ${firstName}`;
+            }
+            
+            updateDashboard();
+            renderDonors();
+            renderInventory();
+            renderRequests();
+            updatePendingRequestsCount();
+        }
+        
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('bloodbank_user');
+            
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            
+            showNotification('You have been logged out successfully', 'info');
+        }
+        
+        function checkAuthState() {
+            const savedUser = localStorage.getItem('bloodbank_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuthState();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ffc2fbe2697f13',t:'MTc1ODAxOTM5NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
